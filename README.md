@@ -13,6 +13,8 @@ Drive a small robot around a chemistry lab. Get a rack to the sonic bath, collec
 - Driving for 2.5 seconds in robot view triggers five seconds of faster movement and double delivery base points. Try collecting as soon as the instrument turns green.
 - Choose English or Simplified Chinese on the title screen. Best scores, language and sound preference stay in browser storage. The game has no accounts, tracking scripts or research recorder. The host may log web requests.
 
+At the end of a round, Share score generates a challenge link. The round and target score are in the fragment after #. This is a friendly challenge, with no verified leaderboard. Some rounds offer an optional rotor or diffraction puzzle. Press A or B or tap a diagram. The clock pauses until you answer or skip.
+
 ## Develop
 
 Requires a recent Node.js LTS and a WebGL 2 browser. Run these commands in the repository root.
@@ -31,6 +33,8 @@ Open http://127.0.0.1:8080. The built files in docs also work on an ordinary HTT
 | src/play.js | Rounds, positioning, steering, rack ownership, instrument timers and scoring |
 | src/room.js | Three.js models, cameras and lighting |
 | src/main.js | English and Chinese UI, audio, touch and keyboard input |
+| src/bonus.js | Visual puzzles for rotor balance and diffraction peaks |
+| smoke.mjs and challenge.mjs | Optional Chrome playthroughs via Playwright Core. Run node smoke.mjs and node challenge.mjs from the repository root. Pass the deployed URL as an argument to test the live version. |
 | test.mjs | Simulated route completion, frame rates, rotation and inventory checks |
 | docs | Public deployment, including the built game.js |
 

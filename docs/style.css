@@ -591,3 +591,34 @@ small {
     font-size: 13px;
   }
 }
+.choices.bonus svg,
+.trace svg {
+  width: 100%;
+  height: min(14vh, 108px);
+}
+.choices.bonus {
+  margin: 6px 0 16px;
+}
+.trace {
+  max-width: 190px;
+  margin: auto;
+}
+.bonus button {
+  padding: 6px;
+  font-size: 18px;
+}
+@media (max-height: 490px) {
+  #panel:has(.bonus) h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  #panel:has(.bonus) p {
+    margin-bottom: 4px;
+  }
+  #panel:has(.bonus) .big {
+    font-size: 17px;
+  }
+  #panel:has(.bonus) {
+    padding: 10px;
+  }
+}

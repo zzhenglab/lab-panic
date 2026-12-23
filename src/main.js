@@ -1,4 +1,4 @@
-import { makeRoom, draw, project, floor } from "./room.js";
+import { makeRoom, draw, project, floor, resize, adapt } from "./room.js";
 import {
   newGame,
   tick,
@@ -118,8 +118,15 @@ const lessons = () =>
     ],
   );
 const best = (i) => Number(store("best" + i)) || 0;
+import { bonus } from "./bonus.js";
+const challenge = /^#round=([1-6])&score=(\d{1,4})$/.exec(location.hash);
+const entry = challenge ? Number(challenge[1]) - 1 : 0;
 function menu() {
-  $("play").innerHTML = icon("play") + tr("Play now", "开始游戏");
+  $("play").innerHTML =
+    icon("play") +
+    (challenge
+      ? tr("Beat " + challenge[2] + " pts", "挑战 " + challenge[2] + " 分")
+      : tr("Play now", "开始游戏"));
   $("levels").innerHTML = icon("levels") + tr("Levels", "选关");
   $("help").innerHTML = icon("help") + tr("How to play", "玩法");
   $("about").innerHTML = icon("flask") + tr("About the lab", "关于实验室");
@@ -201,7 +208,7 @@ const inputHelp = () =>
         "WASD or arrows to drive. Space to use. Or click a station. Press V for robot view, then A/D to turn. Esc pauses.",
         "方向键或 WASD 移动，空格操作，也可以点击工作台。按 V 切换机器人视角，A/D 转向。Esc 暂停。",
       );
-$("play").onclick = () => start(0);
+$("play").onclick = () => start(entry);
 $("levels").onclick = levels;
 $("help").onclick = () =>
   modal(
@@ -222,7 +229,7 @@ $("help").onclick = () =>
       ) +
       "</p>",
     [
-      [tr("Play now", "开始游戏"), () => start(0)],
+      [tr("Play now", "开始游戏"), () => start(entry)],
       [tr("Back", "返回"), home],
     ],
   );
@@ -269,6 +276,7 @@ $("full").onclick = () => {
 };
 async function share(score = "") {
   let url = location.origin + location.pathname;
+  if (score && g) url += "#round=" + (g.level + 1) + "&score=" + g.score;
   try {
     if (navigator.share) {
       await navigator.share({
@@ -321,6 +329,7 @@ function pause() {
   update();
 }
 function resume() {
+  $("panel").replaceChildren();
   mode = "game";
   $("veil").hidden = true;
   playMusic();
@@ -350,7 +359,12 @@ function finish() {
           ? "★☆☆"
           : "☆☆☆") +
       "</div><h1>" +
-      tr(win ? "Lab cleared!" : "Time’s up!", win ? "实验完成！" : "时间到！") +
+      (win && challenge && g.level === entry && g.score > Number(challenge[2])
+        ? tr("Challenge won!", "挑战成功！")
+        : tr(
+            win ? "Lab cleared!" : "Time’s up!",
+            win ? "实验完成！" : "时间到！",
+          )) +
       "</h1><h2>" +
       g.score +
       tr(" pts · Best ", " 分 · 最高 ") +
@@ -387,7 +401,34 @@ function toast(s) {
   $("toast").textContent = s;
   toastTimer = setTimeout(() => ($("toast").textContent = ""), 1350);
 }
+function offerBonus(spin) {
+  g.asked = true;
+  const { prompt, correct } = bonus(tr, spin);
+  const choose = (i) => {
+    resume();
+    if (i === correct) {
+      g.score += 75;
+      toast(tr("Perfect! +75", "答对了！+75"));
+      note(620, 3);
+    } else if (i !== null) {
+      toast(tr("Answer: ", "答案是 ") + (correct ? "B" : "A"));
+      note(280);
+    }
+  };
+  modal("bonus", prompt, [[tr("Skip", "跳过"), () => choose(null)]]);
+  document
+    .querySelectorAll("[data-answer]")
+    .forEach((b) => (b.onclick = () => choose(Number(b.dataset.answer))));
+}
 function signal(k, n) {
+  if (k === "start" && !g.asked) {
+    const spin = [1, 4].includes(g.level);
+    if (
+      (spin || [2, 5].includes(g.level)) &&
+      g.sites[spin ? 2 : 3].job?.wait >= 3
+    )
+      offerBonus(spin);
+  }
   const messages = {
     ready: tr("Ready to collect!", "可以取样了！"),
     bump: tr("Penguin crossing!", "企鹅过马路！"),
@@ -513,12 +554,16 @@ addEventListener("keydown", (e) => {
   if (e.repeat) return;
   if (k === "Escape") {
     if (mode === "game") pause();
-    else if (mode === "pause") resume();
+    else if (mode === "pause" || mode === "bonus") resume();
     else home();
     return;
   }
   if (mode === "home" && k === "Enter") {
-    start(0);
+    start(entry);
+    return;
+  }
+  if (mode === "bonus" && ["KeyA", "KeyB"].includes(k)) {
+    document.querySelectorAll("[data-answer]")[k === "KeyA" ? 0 : 1].click();
     return;
   }
   if (mode !== "game") {
@@ -591,9 +636,12 @@ $("markers").onpointerdown = (e) => {
   }
 };
 addEventListener("resize", () => {
-  if (g && ["pause", "game"].includes(mode)) {
-    layout(g);
-    makeRoom(g);
+  if (g && ["pause", "game", "bonus"].includes(mode)) {
+    if (innerHeight > innerWidth * 1.08 === (g.X === 4)) resize(g);
+    else {
+      layout(g);
+      makeRoom(g);
+    }
   }
 });
 function html(id, v) {
@@ -746,6 +794,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (mode !== "game") return;
   let dt = Math.min(0.12, (now - last) / 1000);
+  adapt(g, dt);
   last = now;
   let dx =
       stick[0] +
@@ -755,7 +804,7 @@ function frame(now) {
       stick[1] +
       (keys.KeyS || keys.ArrowDown || 0) -
       (keys.KeyW || keys.ArrowUp || 0);
-  while (dt > 0 && g.done < g.goal && g.time > 0) {
+  while (mode === "game" && dt > 0 && g.done < g.goal && g.time > 0) {
     let step = Math.min(dt, 1 / 60);
     tick(g, step, dx, dz);
     dt -= step;

@@ -23,7 +23,7 @@ let render,
   bottles,
   held,
   spins,
-  limits,
+  pixelCap = 1.75,
   base;
 const mats = new Map(),
   geo = new Map();
@@ -363,6 +363,9 @@ function campus(X, Z, level) {
     box(ceiling, white, k, 2.67, Z - 0.23, 0.15, 2.3, 0.15);
   box(ceiling, steel, 0, 4.1, -Z, 2 * X, 1.4, 0.17);
   batch(ceiling);
+  ceiling.traverse((m) => {
+    m.castShadow = false;
+  });
 }
 export function makeRoom(g) {
   if (!render) {
@@ -378,6 +381,7 @@ export function makeRoom(g) {
   if (scene)
     scene.traverse((m) => {
       if (m.userData.batch) m.geometry.dispose();
+      if (m.isDirectionalLight) m.shadow.dispose();
     });
   const { X, Z, sites, level } = g;
   scene = new T.Scene();
@@ -397,7 +401,8 @@ export function makeRoom(g) {
     near: 0.1,
     far: 32,
   });
-  light.shadow.mapSize.set(1024, 1024);
+  const shadowSize = g.touch ? 768 : 1024;
+  light.shadow.mapSize.set(shadowSize, shadowSize);
   light.shadow.normalBias = 0.024;
   light.shadow.bias = -0.0003;
   scene.add(light, new T.HemisphereLight(0xfffaff, 0xc0d6ed, 1.92));
@@ -539,7 +544,11 @@ export function resize(g) {
     H = innerHeight,
     a = W / H;
   render.setPixelRatio(
-    Math.min(devicePixelRatio, Math.sqrt(1750000 / (W * H)), 2),
+    Math.min(
+      devicePixelRatio,
+      Math.sqrt((g.touch ? 1050000 : 1750000) / (W * H)),
+      pixelCap,
+    ),
   );
   render.setSize(W, H, false);
   const pad = H < 550 ? 86 : g.touch ? 215 : 140;
@@ -559,6 +568,16 @@ export function resize(g) {
   eyes.aspect = a;
   eyes.fov = a < 0.9 ? 91 : 72;
   eyes.updateProjectionMatrix();
+}
+let slowFrames = 0;
+export function adapt(g, dt) {
+  if (!g.started || dt <= 0) return;
+  slowFrames = Math.max(0, slowFrames + (dt > 0.031 ? 1 : -0.45));
+  if (slowFrames >= 30 && render.getPixelRatio() > 0.79) {
+    pixelCap = Math.max(0.78, render.getPixelRatio() * 0.8);
+    slowFrames = 0;
+    resize(g);
+  }
 }
 const pt = new T.Vector3(),
   ray = new T.Raycaster(),
