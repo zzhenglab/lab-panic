@@ -1,27 +1,27 @@
 import { learner } from "./reward.js";
 import { plateScene } from "./plate-scene.js";
 
-export function openPlate(tr, back, note, touch, vials) {
+export function openPlate(back, note, touch, vials) {
   const el = document.getElementById("lesson");
   el.hidden = false;
   const $ = (id) => el.querySelector("#" + id);
   el.innerHTML = `<div id="plateLab">
-  <header><button id="vials">‹ ${tr("Vials", "样品瓶")}</button>
-  <div><small>${tr("REINFORCEMENT LEARNING", "强化学习")}</small><b id="plateTitle"></b></div>
-  <button id="cam96"></button><button id="clear96" aria-label="${tr("Restart", "重新开始")}">↻</button></header>
+  <header><button id="vials">‹ Vials</button>
+  <div><small>REINFORCEMENT LEARNING</small><b id="plateTitle"></b></div>
+  <button id="cam96"></button><button id="clear96" aria-label="Restart">↻</button></header>
   <div id="plateField"><div id="memory96"></div></div>
   <div id="platePanel">
     <div id="plateTrack"><b id="plateCount"></b><div id="strips"></div><b id="plateScore"></b></div>
     <div id="match96"></div><div id="explain96" aria-live="polite"></div>
     <div id="choices96">
     <button id="run96" class="lit"></button>
-    <button id="yes96">✓ +1</button><button id="no96">✕ −1</button>
+    <button id="yes96" aria-label="Reward match">✓ +1</button><button id="no96" aria-label="Penalize mismatch">✕ −1</button>
     <button id="auto96"></button>
     </div>
   </div></div>`;
   const scene = plateScene($("plateField"));
   const abort = new AbortController();
-  const names = tr(["Blue", "Pink", "Gold"], ["蓝色", "粉色", "金色"]);
+  const names = ["Blue", "Pink", "Gold"];
   const symbols = ["●", "▲", "◆"];
   const chip = (i) => '<span class="swatch c' + i + '">' + names[i] + "</span>";
   let brain,
@@ -110,15 +110,12 @@ export function openPlate(tr, back, note, touch, vials) {
     const review = mode === "review";
     const train = !s.test && !summary && !intro;
     $("plateTitle").textContent = s.test
-      ? tr("96 wells · Test", "96 孔板 · 测试")
-      : tr("96 wells · Train", "96 孔板 · 训练");
+      ? "96 wells · Test"
+      : "96 wells · Train";
     $("cam96").textContent =
-      (touch ? "" : "V · ") +
-      tr(["Eye", "Plate", "Lab"], ["第一视角", "孔板", "全景"])[s.view];
-    $("plateCount").textContent =
-      tr("Column ", "第 ") + (s.col + 1) + tr(" / 12", " 列 / 12");
-    $("plateScore").textContent =
-      s.score * 8 + tr(" / 96 matched", " / 96 孔匹配");
+      (touch ? "" : "V · ") + ["Eye", "Plate", "Lab"][s.view];
+    $("plateCount").textContent = "Column " + (s.col + 1) + " / 12";
+    $("plateScore").textContent = s.score * 8 + " / 96 matched";
     $("strips").innerHTML = s.seq
       .map(
         (cue, i) =>
@@ -134,7 +131,7 @@ export function openPlate(tr, back, note, touch, vials) {
       )
       .join("");
     $("memory96").innerHTML =
-      tr("Learned", "已学会") +
+      "Learned" +
       brain.values
         .map((row, i) => {
           const best = Math.max(...row);
@@ -159,80 +156,59 @@ export function openPlate(tr, back, note, touch, vials) {
     let row =
       symbols[cue] +
       " " +
-      tr("Target ", "目标 ") +
+      "Target " +
       chip(goal) +
       "　" +
-      tr("Robot ", "机器人 ") +
+      "Robot " +
       (mode === "drop" && s.stroke < 0.72 ? "…" : chip(s.action));
-    let why = tr(
-      "Match? Give +1. Mismatch? Give −1.",
-      "颜色相同给 +1，不同给 −1。",
-    );
+    let why = touch
+      ? "Match? Give +1. Mismatch? Give −1."
+      : "Press 1 for a match (+1) or 2 for a mismatch (−1).";
     if (intro) {
       row =
-        mode === "intro"
-          ? tr("Humanoid + liquid handler", "人形机器人 + 自动移液工作站")
-          : tr("Loading the plate…", "正在放置孔板…");
-      why = tr(
-        "Teach the robot which color goes with each shape.",
-        "教机器人记住每种图形对应的颜色。",
-      );
+        mode === "intro" ? "Humanoid + liquid handler" : "Loading the plate…";
+      why = "Teach the robot which color goes with each shape.";
     } else if (summary) {
       row = s.test
-        ? tr("Training ", "训练 ") +
+        ? "Training " +
           s.trainScore * 8 +
           " → " +
-          tr("Test ", "测试 ") +
+          "Test " +
           s.score * 8 +
           " / 96"
-        : tr("Training · ", "训练完成 · ") + s.score * 8 + " / 96";
+        : "Training · " + s.score * 8 + " / 96";
       why = s.test
         ? s.score === 12
-          ? tr(
-              "Perfect! It remembered all three colors.",
-              "全对！三种图形的颜色都记住了。",
-            )
-          : tr(
-              "Try again. It learns from your rewards, even the mistakes.",
-              "再试一次。打错分也会影响它的判断。",
-            )
-        : tr(
-            "New order. Same shapes. No more hints.",
-            "打乱顺序，看看机器人能不能独立完成。",
-          );
-    } else if (s.test)
-      why = tr("Testing without feedback", "独立测试中，不再打分");
+          ? "Perfect! It remembered all three colors."
+          : "Try again. It learns from your rewards, even the mistakes."
+        : "New order. Same shapes. No more hints.";
+    } else if (s.test) why = "Testing without feedback";
     else if (mode === "reward") {
       const good = correctReward() === s.graded;
       why =
         (s.graded > 0 ? "+1  " : "−1  ") +
         (good
           ? s.graded > 0
-            ? tr("It will favor this color.", "下次会优先选这个颜色。")
-            : tr("It will try a different color.", "下次会试试别的颜色。")
-          : tr(
-              "Careful! It trusts your score.",
-              "给反了！它会按你的评分学习。",
-            ));
+            ? "It will favor this color."
+            : "It will try a different color."
+          : "Careful! It trusts your score.");
     } else if (mode === "drop")
       why = s.auto
-        ? tr("Auto is scoring each choice.", "正在自动评分。")
-        : tr("Each choice fills eight wells.", "每次选择填满一列，共 8 个孔。");
+        ? "Auto is scoring each choice."
+        : "Each choice fills eight wells.";
     $("match96").innerHTML = row;
     $("explain96").textContent = why;
     $("run96").hidden = !(mode === "intro" || summary);
     $("run96").textContent =
       mode === "report"
-        ? tr("Test on a new plate", "换板测试")
+        ? "Test on a new plate"
         : mode === "done"
-          ? tr("Train again", "再练一次")
-          : tr("Load plate", "放置孔板");
+          ? "Train again"
+          : "Load plate";
     $("yes96").hidden = $("no96").hidden = !train;
     $("yes96").disabled = $("no96").disabled = !review || s.auto;
     $("auto96").hidden = !train;
-    $("auto96").textContent = s.auto
-      ? tr("Manual", "手动评分")
-      : tr("Auto-score", "自动评分");
+    $("auto96").textContent = s.auto ? "Manual" : "Auto-score";
   }
   function loop(t) {
     const dt = Math.min(0.08, (t - last) / 1000);
@@ -287,6 +263,13 @@ export function openPlate(tr, back, note, touch, vials) {
   $("yes96").onclick = () => grade(1);
   $("no96").onclick = () => grade(-1);
   $("auto96").onclick = auto;
+  document.getElementById("lab").addEventListener(
+    "webglcontextrestored",
+    () => {
+      dirty = true;
+    },
+    { signal: abort.signal },
+  );
   window.addEventListener(
     "resize",
     () => {

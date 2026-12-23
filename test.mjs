@@ -128,3 +128,20 @@ assert.notEqual(misled.choose(0), wrong);
 console.log(
   "Rewards change the policy and correct training passes 200 shuffled tests",
 );
+
+const twoReady = newGame(1, false, () => {});
+twoReady.taken = 2;
+for (const i of [1, 2]) twoReady.sites[i].job = { path: [], wait: -1 };
+const other = target(twoReady) === 1 ? 2 : 1;
+twoReady.x = twoReady.sites[other].ax;
+twoReady.z = twoReady.sites[other].az;
+act(twoReady);
+assert.equal(twoReady.sites[other].job, null);
+assert.equal(twoReady.score, 35);
+go(twoReady, 4);
+globalThis.innerWidth = 390;
+globalThis.innerHeight = 844;
+layout(twoReady);
+assert.equal(twoReady.dest.i, 4);
+assert.equal(twoReady.dest.x, twoReady.sites[4].ax);
+console.log("Nearby collection and route retention passed");

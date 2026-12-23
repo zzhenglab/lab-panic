@@ -1,10 +1,7 @@
-import { chromium } from "playwright-core";
+import { launchBrowser } from "./browser-test.mjs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-const b = await chromium.launch({
-  channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
-});
+const b = await launchBrowser();
 try {
   const p = await b.newPage({
     viewport: { width: 390, height: 844 },

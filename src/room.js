@@ -608,7 +608,7 @@ export function resize(g) {
     ),
   );
   render.setSize(W, H, false);
-  const pad = H < 550 ? 86 : g.touch ? 215 : 140;
+  const pad = H < 550 && W > H ? 86 : g.touch ? 215 : 140;
   let h = Math.max(
     (2 * g.X + 0.8) / a,
     ((1.62 * g.Z + 2.15) * H) / Math.max(240, H - pad),

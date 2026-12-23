@@ -1,10 +1,7 @@
-import { chromium } from "playwright-core";
+import { launchBrowser } from "./browser-test.mjs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
-});
+const browser = await launchBrowser();
 try {
   for (const [width, height, touch] of [
     [1200, 630, false],
@@ -51,23 +48,30 @@ try {
         (t) => document.querySelector("#objective").innerText.includes(t),
         text,
       );
-    const device = touch ? await p.context().newCDPSession(p) : null;
+    const device =
+      touch && !process.env.LP_ENGINE
+        ? await p.context().newCDPSession(p)
+        : null;
     const hold = async (key, expected) => {
       const box = await p.locator('[data-key="' + key + '"]').boundingBox();
-      if (touch) {
+      if (device) {
         await device.send("Input.dispatchTouchEvent", {
           type: "touchStart",
           touchPoints: [
             { x: box.x + box.width / 2, y: box.y + box.height / 2 },
           ],
         });
+      } else if (touch) {
+        await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await p.mouse.down();
       } else await p.keyboard.down(key.toLowerCase());
       await check(expected);
-      if (touch)
+      if (device)
         await device.send("Input.dispatchTouchEvent", {
           type: "touchEnd",
           touchPoints: [],
         });
+      else if (touch) await p.mouse.up();
       else await p.keyboard.up(key.toLowerCase());
     };
     for (let round of [1, 2]) {

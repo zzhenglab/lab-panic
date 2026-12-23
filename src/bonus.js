@@ -29,7 +29,7 @@ function rotor(n, m) {
   }
   return s + "</svg>";
 }
-export function bonus(tr, spin) {
+export function bonus(spin) {
   const n = Math.floor(Math.random() * 4);
   const correct = Math.random() < 0.5 ? 0 : 1;
   const match = [
@@ -46,21 +46,13 @@ export function bonus(tr, spin) {
     ? [rotor(n, n + 4), rotor(n, n + 3)]
     : [chart(match, "#51efdb"), chart(other, "#51efdb")];
   if (correct) images.reverse();
-  const title = spin
-    ? tr("Balance the rotor", "离心机配平")
-    : tr("Match the peaks", "寻找相同的衍射峰");
+  const title = spin ? "Balance the rotor" : "Match the peaks";
   const hint = spin
-    ? tr(
-        "Two equal tubes. Which pair sits directly opposite?",
-        "两管等重的样品，哪组正好相对？",
-      )
-    : tr(
-        "Which pattern has peaks in the same positions?",
-        "哪张图的峰位与样品一致？",
-      );
+    ? "Two equal tubes. Which pair sits directly opposite?"
+    : "Which pattern has peaks in the same positions?";
   const prompt =
     "<small>" +
-    tr("BONUS  +75   ·   CLOCK PAUSED", "额外挑战 +75　·　计时暂停") +
+    "BONUS  +75   ·   CLOCK PAUSED" +
     "</small><h1>" +
     title +
     "</h1><p>" +

@@ -27,10 +27,10 @@ Transfer a sealed vial from a holder to a mixer. Complete the straight transfer,
 
 ## Controls
 
-- Computer — click a station, or drive with WASD or arrows and use Space. V switches camera. In robot view A/D turn and W/S drive. Escape pauses. H toggles the route.
-- Phone — tap a station to travel and interact, or drag the joystick and tap Use. Tap Robot to switch camera. Portrait and landscape use different layouts.
+- Computer — click a station or press Enter for the suggested station. You can also drive with WASD or arrows and use Space. V switches camera. In robot view A/D turn and W/S drive. Escape pauses. H toggles the route.
+- Phone — tap a station to travel and interact, or drag the joystick and tap the action button. Tap Robot to switch camera. Portrait and landscape use different layouts.
 - Driving for 2.5 seconds in robot view triggers five seconds of faster movement and double delivery base points. Try collecting as soon as the instrument turns green.
-- Choose English or Simplified Chinese on the title screen. Best scores, language and sound preference stay in browser storage. The game has no accounts, tracking scripts or research recorder. The host may log web requests.
+- The browser edition is English-only. Best scores and the sound preference stay in browser storage. The game has no accounts, tracking scripts or research recorder. The host may log web requests.
 
 At the end of a round, Share score generates a challenge link. The round and target score are in the fragment after #. This is a friendly challenge, with no verified leaderboard. Some rounds offer an optional rotor or diffraction puzzle. Press A or B or tap a diagram. The clock pauses until you answer or skip.
 
@@ -51,7 +51,7 @@ Open http://127.0.0.1:8080. The built files in docs also work on an ordinary HTT
 | --- | --- |
 | src/play.js | Rounds, positioning, steering, rack ownership, instrument timers and scoring |
 | src/room.js | Three.js models, cameras and lighting |
-| src/main.js | English and Chinese UI, audio, touch and keyboard input |
+| src/main.js | English UI, audio, touch and keyboard input |
 | src/bonus.js | Visual puzzles for rotor balance and diffraction peaks |
 | smoke.mjs and challenge.mjs | Optional Chrome playthroughs via Playwright Core. Run node smoke.mjs and node challenge.mjs from the repository root. Pass the deployed URL as an argument to test the live version. |
 | test.mjs | Simulated route completion, frame rates, rotation and inventory checks |
@@ -62,3 +62,5 @@ After editing, run tests, rebuild and commit the source and docs together. Check
 ## Credits
 
 Zheng Lab · Lab Panic! Original logo, icon and Side Pocket music from the game. AI-assisted title artwork. The 3D world is drawn in real time. See [third-party notices](docs/credits.txt) for Three.js, Lilita One and Plus Jakarta Sans. This is a simplified game, not laboratory training.
+
+Browser tests default to Chrome. Set the LP_ENGINE environment variable to msedge for Edge or webkit for Playwright WebKit. Install the corresponding browser before running those tests. Use `node controls-check.mjs` to check phone rotation, language preferences and keyboard shortcuts. Run `node layout-check.mjs` for clipping and overlap checks.

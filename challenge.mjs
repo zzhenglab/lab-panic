@@ -1,10 +1,7 @@
-import { chromium } from "playwright-core";
+import { launchBrowser } from "./browser-test.mjs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-const b = await chromium.launch({
-  channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
-});
+const b = await launchBrowser();
 try {
   for (let level of [2, 3, 6]) {
     const p = await b.newPage({

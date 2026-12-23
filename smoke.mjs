@@ -1,10 +1,7 @@
-import { chromium } from "playwright-core";
+import { launchBrowser } from "./browser-test.mjs";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  channel: "chrome",
-  args: ["--enable-unsafe-swiftshader"],
-});
+const browser = await launchBrowser();
 try {
   for (const [width, height, touch] of [
     [1280, 720, false],
@@ -26,6 +23,8 @@ try {
     await page.goto(open, { waitUntil: "networkidle" });
     const click = async (selector) =>
       page.locator(selector)[touch ? "tap" : "click"]();
+    assert.equal(await page.getAttribute("html", "lang"), "en");
+    assert.equal(await page.innerText("#learn"), "Learn Robotic Synthesis");
     await click("#help");
     await click("#panel .row button");
     await click("#play");

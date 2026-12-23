@@ -8,6 +8,9 @@ export const rounds = [
 ];
 export const clamp = (x, a, b) => Math.max(a, Math.min(x, b));
 export function layout(g) {
+  const prior = g.sites;
+  const oldX = g.X,
+    oldZ = g.Z;
   const tall = innerHeight > innerWidth * 1.08;
   g.X = tall ? 4 : 7;
   g.Z = tall ? 6 : 5;
@@ -34,9 +37,24 @@ export function layout(g) {
       job: g.sites?.[i]?.job || null,
     };
   });
+  if (prior && oldX !== g.X) {
+    const dock = prior.findIndex((site) => distance(g, site) <= 1.32);
+    if (dock !== -1 && !g.dest) {
+      g.x += g.sites[dock].ax - prior[dock].ax;
+      g.z += g.sites[dock].az - prior[dock].az;
+    } else {
+      g.x *= (g.X - 2) / (oldX - 2);
+      g.z *= (g.Z - 2) / (oldZ - 2);
+      if (g.dest && g.dest.i == null) {
+        g.dest.x *= (g.X - 2) / (oldX - 2);
+        g.dest.z *= (g.Z - 2) / (oldZ - 2);
+      }
+    }
+    g.vx = g.vz = 0;
+  }
   g.x = clamp(g.x, 2 - g.X, g.X - 2);
   g.z = clamp(g.z, 2 - g.Z, g.Z - 2);
-  g.dest = null;
+  if (g.dest?.i != null) go(g, g.dest.i);
   patrol(g, 0);
 }
 
@@ -115,7 +133,21 @@ export function target(g) {
   return jobs.sort((a, b) => g.sites[a].job.wait - g.sites[b].job.wait)[0] ?? 4;
 }
 export const distance = (g, s) => Math.hypot(g.x - s.ax, g.z - s.az);
-export function act(g, i = target(g)) {
+export function nearbyAction(g, primary = target(g)) {
+  if (g.carry || distance(g, g.sites[primary]) <= 1.32) return primary;
+  const ready = g.sites.findIndex(
+    (s) => s.job?.wait <= 0 && distance(g, s) <= 1.32,
+  );
+  if (ready >= 0) return ready;
+  if (
+    g.taken < g.goal &&
+    g.taken - g.done < (g.level ? 2 : 1) &&
+    distance(g, g.sites[0]) <= 1.32
+  )
+    return 0;
+  return primary;
+}
+export function act(g, i = nearbyAction(g)) {
   const s = g.sites[i];
   if (distance(g, s) > 1.32) {
     g.signal("closer");
@@ -153,14 +185,14 @@ export function act(g, i = target(g)) {
       reward();
     } else if (g.carry?.path[0] === i && !s.job) {
       g.carry.path.shift();
-      g.carry.wait = [0, 2.6, 3.5, 3][i];
+      g.carry.wait = g.carry.duration = [0, 2.6, 3.5, 3][i];
       s.job = g.carry;
       g.carry = null;
       g.signal("start");
     } else if (s.job && g.carry && g.carry.path[0] === i && s.job.wait <= 0) {
       let temp = s.job;
       g.carry.path.shift();
-      g.carry.wait = [0, 2.6, 3.5, 3][i];
+      g.carry.wait = g.carry.duration = [0, 2.6, 3.5, 3][i];
       s.job = g.carry;
       g.carry = temp;
       g.signal("swap");
