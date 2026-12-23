@@ -18,6 +18,11 @@ let render,
   bot,
   head,
   pet,
+  bird,
+  feet,
+  wings,
+  vacuum,
+  brush,
   ring,
   route,
   bottles,
@@ -240,17 +245,49 @@ function character() {
   held = rack(bot, 0, 0.83, 0.79);
   batch(held);
   pet = group(scene);
-  ball(pet, ink, 0, 0.41, 0, 0.32, 0.42, 0.3);
-  ball(pet, white, 0, 0.37, 0.086, 0.277, 0.34, 0.25);
-  for (let j of [-1, 1]) {
-    ball(pet, orange, j * 0.16, 0.074, 0.13, 0.12, 0.077, 0.16);
-    ball(pet, ink, j * 0.31, 0.44, 0, 0.1, 0.22, 0.12).rotation.z = j * 0.45;
-    ball(pet, orange, j * 0.13, 0.6, 0.22, 0.153, 0.132, 0.09);
-    ball(pet, ink, j * 0.13, 0.606, 0.263, 0.118, 0.095, 0.083);
-    ball(pet, white, j * 0.13, 0.64, 0.341, 0.027);
+  vacuum = group(pet);
+  cyl(vacuum, ink, 0, 0.095, 0, 0.55, 0.15);
+  cyl(vacuum, cyan, 0, 0.155, 0, 0.555, 0.034);
+  cyl(vacuum, white, 0, 0.206, 0, 0.56, 0.086, 0.53);
+  cyl(vacuum, steel, 0, 0.25, 0, 0.4, 0.018);
+  box(vacuum, ink, 0, 0.2, 0.539, 0.3, 0.09, 0.055, 0.025);
+  box(vacuum, cyan, 0, 0.2, 0.57, 0.16, 0.036, 0.012);
+  cyl(vacuum, ink, 0, 0.27, -0.399, 0.099, 0.095);
+  cyl(vacuum, orange, 0, 0.321, -0.399, 0.09, 0.02);
+  batch(vacuum);
+  brush = group(vacuum, 0.32, 0.023, 0.32);
+  for (let n = 0; n < 3; n++) {
+    const a = (2 * Math.PI * n) / 3;
+    box(
+      brush,
+      ink,
+      0.14 * Math.sin(a),
+      0,
+      0.14 * Math.cos(a),
+      0.055,
+      0.03,
+      0.28,
+    ).rotation.y = a;
   }
-  ball(pet, gold, 0, 0.489, 0.334, 0.098, 0.054, 0.071);
-  batch(pet);
+  batch(brush);
+  bird = group(pet);
+  feet = [];
+  wings = [];
+  ball(bird, ink, 0, 0.46, 0, 0.32, 0.42, 0.3);
+  ball(bird, white, 0, 0.42, 0.086, 0.277, 0.34, 0.25);
+  for (let j of [-1, 1]) {
+    feet.push(ball(pet, orange, j * 0.155, 0.077, 0.1, 0.12, 0.077, 0.16));
+    ball(bird, orange, j * 0.13, 0.65, 0.22, 0.153, 0.132, 0.09);
+    ball(bird, ink, j * 0.13, 0.656, 0.263, 0.118, 0.095, 0.083);
+    ball(bird, white, j * 0.13, 0.69, 0.341, 0.027);
+  }
+  ball(bird, gold, 0, 0.539, 0.334, 0.098, 0.054, 0.071);
+  batch(bird);
+  for (let j of [-1, 1]) {
+    const wing = group(bird, j * 0.25, 0.59, 0);
+    ball(wing, ink, 0, -0.135, 0, 0.094, 0.22, 0.12);
+    wings.push(wing);
+  }
   arm = group(eyes);
   for (let j of [-1, 1]) {
     box(
@@ -624,9 +661,32 @@ export function draw(g, t) {
   bot.position.set(x, 0, z);
   bot.rotation.y = yaw;
   head.rotation.z = Math.sin(t * 3) * 0.055;
-  pet.position.set(g.px, 0.04 * Math.abs(Math.sin(t * 6)), g.pz);
-  pet.rotation.y = Math.sin(t * 0.8) * 1.1;
-  pet.rotation.z = Math.sin(t * 6) * 0.095;
+  pet.position.set(g.px, 0, g.pz);
+  pet.rotation.y = g.heading;
+  vacuum.visible = g.riding;
+  brush.rotation.y = g.travel * 5;
+  const phase = (g.travel * 2 * Math.PI) / 0.68;
+  const walk = g.riding ? 0 : Math.min(1, g.pace / 1.4, g.travel / 0.17);
+  const sway = walk * Math.sin(phase);
+  const height = g.riding ? 0.259 : 0;
+  bird.position.y = height + 0.032 * sway * sway;
+  bird.rotation.z = g.riding ? 0.04 * g.pace * g.bank : 0.118 * sway;
+  bird.rotation.x = g.riding ? 0.09 : 0;
+  for (let i = 0; i < 2; i++) {
+    const side = i * 2 - 1;
+    const lift = Math.max(0, side * sway);
+    const stride = (walk * side * Math.asin(Math.cos(phase)) * 0.34) / Math.PI;
+    feet[i].position.set(
+      side * 0.155,
+      height + 0.077 + 0.095 * lift,
+      0.1 - stride,
+    );
+    feet[i].rotation.x = -0.27 * lift;
+    wings[i].rotation.z =
+      side *
+      (g.riding ? 1.25 + 0.12 * Math.sin(5 * g.clock) : 0.45 + 0.14 * lift);
+    wings[i].rotation.x = -2 * stride;
+  }
   eyes.position.set(x, 1.64, z);
   eyes.rotation.order = "YXZ";
   eyes.rotation.y = yaw + Math.PI;

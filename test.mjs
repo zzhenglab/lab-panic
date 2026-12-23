@@ -57,3 +57,47 @@ assert(g.boost > 0);
 act(g, 4);
 assert.equal(g.done, 0);
 console.log("All route, inventory, resize and boost checks passed");
+for (const [w, h] of [
+  [390, 844],
+  [1200, 720],
+]) {
+  globalThis.innerWidth = w;
+  globalThis.innerHeight = h;
+  for (const level of [3, 4, 5]) {
+    let bumps = 0;
+    const p = newGame(level, false, (k) => {
+      if (k === "bump") bumps++;
+    });
+    const speed = [1.4, 3.1, 3.65][level - 3];
+    assert.equal(p.riding, level > 3);
+    p.started = true;
+    for (let f = 0; f < 1200; f++) {
+      const { px, pz, heading } = p;
+      tick(p, 1 / 60, 0, 0);
+      const dx = p.px - px,
+        dz = p.pz - pz;
+      const dist = Math.hypot(dx, dz);
+      assert(dist <= speed / 60 + 1e-6);
+      if (f > 16) assert(dist > (speed / 60) * 0.999);
+      assert(dx * Math.sin(heading) + dz * Math.cos(heading) > dist * 0.999);
+      assert(Math.abs(p.px) < p.X - 2 && Math.abs(p.pz) < p.Z - 2);
+    }
+    p.x = 0;
+    p.z = 1.32;
+    for (let f = 0; f < 1350; f++) tick(p, 1 / 60, 0, 0);
+    assert(p.pace < 0.01);
+    assert(Math.hypot(p.px - p.x, p.pz - p.z) > (p.riding ? 1.02 : 0.8));
+    p.x = p.px;
+    p.z = p.pz;
+    for (let f = 0; f < 120; f++) {
+      tick(p, 1 / 60, 0, 0);
+      p.x = p.px;
+      p.z = p.pz;
+    }
+    assert.equal(bumps, 1);
+    p.x = p.z = 0;
+    for (let f = 0; f < 60; f++) tick(p, 1 / 60, 0, 0);
+    assert.equal(p.pace, speed);
+  }
+}
+console.log("Penguin heading, speed, yielding and contact checks passed");

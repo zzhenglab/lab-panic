@@ -4,7 +4,7 @@
 
 ![Lab Panic! title screen](docs/share.jpg)
 
-Drive a small robot around a chemistry lab. Get a rack to the sonic bath, collect it on green and deliver it before time runs out. Later rounds add a centrifuge, powder X-ray diffraction (PXRD), two jobs at once and a penguin with right of way.
+Drive a small robot around a chemistry lab. Get a rack to the sonic bath, collect it on green and deliver it before time runs out. Later rounds add a centrifuge, powder X-ray diffraction (PXRD), two jobs at once and a penguin with right of way. It waddles across the aisles in round 4 and rides a robot vacuum in rounds 5 and 6.
 
 ## [Learn Robotic Synthesis](https://zzhenglab.github.io/lab-panic/#learn)
 

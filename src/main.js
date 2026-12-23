@@ -467,7 +467,9 @@ function signal(k, n) {
   }
   const messages = {
     ready: tr("Ready to collect!", "可以取样了！"),
-    bump: tr("Penguin crossing!", "企鹅过马路！"),
+    bump: g.riding
+      ? tr("Penguin express!", "企鹅快车来了！")
+      : tr("Penguin crossing!", "企鹅过马路！"),
     boost: tr("Frenzy!  2× points", "狂热！基础分翻倍"),
     wrong: tr("Follow the yellow marker", "找黄色标记"),
     wait: tr("Still running…", "还在运转…"),
@@ -794,7 +796,7 @@ function hud() {
               "Spin a second rack during the bath",
               "PXRD reads a crystal’s fingerprint",
               "Dodge the penguin!",
-              "Carry two jobs in parallel",
+              "Watch for the penguin on wheels!",
               "Chain fast deliveries for bonuses",
             ],
             [
@@ -802,7 +804,7 @@ function hud() {
               "超声时，另一架可以去离心",
               "用粉末衍射读出晶体指纹",
               "小心，别撞上企鹅！",
-              "试试同时处理两架样品",
+              "当心！企鹅骑上扫地机器人了",
               "连续交付，拿连击奖励",
             ],
           )[g.level];

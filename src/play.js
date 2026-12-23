@@ -37,6 +37,37 @@ export function layout(g) {
   g.x = clamp(g.x, 2 - g.X, g.X - 2);
   g.z = clamp(g.z, 2 - g.Z, g.Z - 2);
   g.dest = null;
+  patrol(g, 0);
+}
+
+function patrol(g, dt) {
+  // Two straight aisles joined by semicircles. Measure the route in floor units.
+  const r = 1.32,
+    straight = 2 * (g.X - 2.24 - r);
+  const half = straight + Math.PI * r;
+  const speed = g.riding ? (g.level === 5 ? 3.65 : 3.1) : 1.4;
+  if (dt) {
+    const x = g.x - g.px,
+      z = g.z - g.pz;
+    const ahead = x * Math.sin(g.heading) + z * Math.cos(g.heading);
+    const gap = Math.hypot(x, z) - (g.riding ? 1.08 : 0.87);
+    const lateral = Math.abs(x * Math.cos(g.heading) - z * Math.sin(g.heading));
+    const yieldToPlayer =
+      ahead > 0 && lateral < 1.13 && Math.hypot(g.vx, g.vz) < 0.45;
+    const limit = yieldToPlayer ? clamp(gap * 6, 0, speed) : speed;
+    g.pace = Math.min(limit, g.pace + dt * speed * 4);
+  }
+  const distance = dt * g.pace;
+  g.travel += distance;
+  g.lap = (g.lap + distance / (2 * half)) % 1;
+  const d = (g.lap * 2 * half + straight * 0.5) % (2 * half);
+  const side = d < half ? 1 : -1;
+  const along = d % half;
+  const turn = Math.max(0, along - straight) / r;
+  g.px = side * (straight / 2 - Math.min(along, straight) - r * Math.sin(turn));
+  g.pz = side * r * Math.cos(turn);
+  g.heading = (side * -Math.PI) / 2 - turn;
+  g.bank = Math.sin(turn);
 }
 export function newGame(level, touch, signal) {
   let g = {
@@ -48,8 +79,11 @@ export function newGame(level, touch, signal) {
     z: 0,
     vx: 0,
     vz: 0,
-    px: 0,
-    pz: 1.2,
+    riding: level >= 4,
+    travel: 0,
+    pace: 0,
+    lap: 0,
+    touching: false,
     yaw: 0,
     carry: null,
     taken: 0,
@@ -209,10 +243,17 @@ export function tick(g, dt, dx, dz) {
     distance(g, g.sites[0]) < 1
   )
     act(g, 0);
-  g.px = Math.sin(g.clock * 1.32) * (g.X - 2.4);
-  g.pz = 1.15 * Math.cos(g.clock * 0.86);
-  if (g.level >= 3 && g.bump <= 0 && Math.hypot(g.x - g.px, g.z - g.pz) < 0.8) {
-    g.bump = 1.1;
-    g.signal("bump");
+  patrol(g, dt);
+  if (g.level >= 3) {
+    const gap = Math.hypot(g.x - g.px, g.z - g.pz);
+    const reach = g.riding ? 1.02 : 0.8;
+    if (gap > reach + 0.12) g.touching = false;
+    if (!g.touching && gap < reach) {
+      g.touching = true;
+      if (g.bump <= 0) {
+        g.bump = g.riding ? 0.8 : 1.1;
+        g.signal("bump");
+      }
+    }
   }
 }
