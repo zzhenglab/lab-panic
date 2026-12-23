@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Lab Panic! · Play in your browser</title>
+    <meta name="theme-color" content="#092940" />
+    <meta
+      name="description"
+      content="Pilot a little robot in a very busy chemistry lab. Race the clock, juggle samples and watch out for the penguin. Play free on your phone or computer."
+    />
+    <meta
+      property="og:title"
+      content="Lab Panic! | Can you beat the lab clock?"
+    />
+    <meta
+      property="og:description"
+      content="One robot. Six experiments. A penguin with no regard for lab safety. Play free in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://zzhenglab.github.io/lab-panic/share.jpg"
+    />
+    <link rel="icon" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="lab"></canvas>
+    <div id="home">
+      <section id="intro">
+        <img id="logo" src="logo.png" alt="Lab Panic!" draggable="false" />
+        <button class="big gold" id="play"></button>
+        <div class="pair">
+          <button id="levels"></button><button id="help"></button>
+        </div>
+      </section>
+      <footer><button id="about"></button><button id="share"></button></footer>
+    </div>
+    <nav>
+      <button id="lang">EN</button><button id="audio"></button
+      ><button id="full"></button>
+    </nav>
+    <div id="game" hidden>
+      <div id="markers"></div>
+      <div id="hud">
+        <div id="task"></div>
+        <div id="stats"></div>
+        <button id="pause" aria-label="Pause"></button>
+      </div>
+      <div id="hint"></div>
+      <div id="toast"></div>
+      <div id="controls">
+        <div id="pad"><div id="knob"></div></div>
+        <div id="keys"></div>
+        <button id="view"></button><button id="action"></button>
+      </div>
+    </div>
+    <div id="veil" hidden>
+      <section role="dialog" aria-modal="true" id="panel"></section>
+    </div>
+    <noscript>Please enable JavaScript to play Lab Panic!</noscript>
+    <script src="game.js" defer></script>
+  </body>
+</html>

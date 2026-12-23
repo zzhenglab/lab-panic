@@ -1,0 +1,21 @@
+{
+  "name": "lab-panic-web",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "esbuild src/main.js --bundle --minify --outfile=docs/game.js --target=es2020"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}
