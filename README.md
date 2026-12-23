@@ -6,6 +6,16 @@
 
 Drive a small robot around a chemistry lab. Get a rack to the sonic bath, collect it on green and deliver it before time runs out. Later rounds add a centrifuge, powder X-ray diffraction (PXRD), two jobs at once and a penguin with right of way. It waddles across the aisles in round 4 and rides a robot vacuum in rounds 5 and 6.
 
+The clock turns red at halfway. Listen for a countdown over the last ten seconds. Finish with five seconds or less to see a special result. Run `node timer-check.mjs` to check the warning, pause, countdown and restart.
+
+## [96 wells · Train AI](https://zzhenglab.github.io/lab-panic/#plate)
+
+Choose **Learn Robotic Synthesis → 96 wells · Train AI**. Press Load plate. The humanoid moves the plate and the simulated liquid handler colors eight wells at a time. Reward a correct color with +1 or give −1 for a mismatch. Auto-score can take over. Press V to cycle the team, robot eye and plate views. Try a shuffled plate to see what stuck.
+
+This game uses a contextual bandit in `src/reward.js`. For each of three shapes it tracks the mean reward for each color. It picks the highest value, breaking ties randomly. Untried colors start at zero. The target colors are used for scoring, never for choosing an action. The second plate tests the same mapping with feedback disabled. Reset clears memory. Training stays in this browser session. Arm motion is animated separately and the learner only chooses colors. This exercise has no lab protocols or physical hardware connection.
+
+Run `node plate-check.mjs` to test both plates with mouse and touch controls. The scene and controls are in `src/plate-scene.js` and `src/plate.js`.
+
 ## [Learn Robotic Synthesis](https://zzhenglab.github.io/lab-panic/#learn)
 
 Transfer a sealed vial from a holder to a mixer. Complete the straight transfer, then try the offset pickup. Use the humanoid or switch to a gantry. The humanoid uses an articulated arm with an automatically repositioned base. This is a visual teaching model with illustrative dimensions, assisted alignment and simplified travel limits. It does not model contact forces, validate a real robot's joint limits, run chemistry or send hardware commands.

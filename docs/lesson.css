@@ -449,11 +449,251 @@
   transform: rotate(45deg);
 }
 #cameraTip kbd {
-  font: 1.2em Lilita, system-ui;
+  font:
+    1.2em Lilita,
+    system-ui;
   line-height: 1.35;
   width: 1.5em;
   background: #fff;
   border: 2px solid var(--ink);
   border-radius: 6px;
   box-shadow: 0 2px var(--ink);
+}
+#lesson #toPlate {
+  position: absolute;
+  top: calc(var(--bar) + 106px);
+  left: var(--edge);
+  color: var(--ink);
+  background: var(--gold);
+  font-size: 14px;
+  padding: 8px 12px;
+}
+#lesson:has(#angles:not([hidden])) #toPlate {
+  display: none;
+}
+#plateLab {
+  --panel96: calc(169px + var(--safe));
+}
+#plateLab header b {
+  display: block;
+  font:
+    clamp(17px, 2.2vw, 27px) Lilita,
+    system-ui;
+}
+#plateField {
+  position: absolute;
+  inset: var(--bar) 0 var(--panel96);
+}
+#platePanel {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--panel96);
+  padding: 0 var(--edge) var(--safe);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  background: linear-gradient(110deg, #123651, #05192c);
+  text-align: center;
+}
+#plateTrack,
+#choices96,
+#strips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+#plateTrack {
+  color: #89f8e4;
+  font-size: 14px;
+}
+#strips {
+  gap: 3px;
+}
+#strips span,
+.swatch {
+  background: #314f6a;
+  border-radius: 6px;
+  padding: 3px 8px;
+  color: #f2fcff;
+}
+#strips span {
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  line-height: 21px;
+  font-family: system-ui;
+}
+#strips .now96 {
+  outline: 2px solid var(--gold);
+}
+#match96 {
+  font:
+    clamp(17px, 2.2vw, 25px) Lilita,
+    system-ui;
+}
+#plateLab .c0 {
+  background: #54cfff;
+  color: #081e38;
+}
+#plateLab .c1 {
+  background: #ff8bb5;
+  color: #360c24;
+}
+#plateLab .c2 {
+  background: #ffd449;
+  color: #33200c;
+}
+#explain96 {
+  font-size: 14px;
+  color: #cce8fa;
+}
+#choices96 {
+  min-height: 42px;
+}
+#plateLab #yes96,
+#plateLab #no96 {
+  min-width: 90px;
+  color: #06213a;
+  background: #5aecc2;
+}
+#plateLab #no96 {
+  background: #ff9892;
+}
+#plateLab button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  #lesson #toPlate {
+    top: calc(var(--bar) + 85px);
+    font-size: 12px;
+    padding: 6px;
+  }
+  #plateLab #cam96 {
+    font-size: 12px;
+    padding: 5px;
+  }
+  #plateLab header {
+    gap: 5px;
+  }
+  #plateLab header b {
+    font-size: 15px;
+  }
+  #plateTrack {
+    font-size: 11px;
+    gap: 4px;
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  #strips {
+    order: 3;
+    width: 100%;
+  }
+  #strips span {
+    width: min(6.8vw, 25px);
+  }
+  #plateLab {
+    --panel96: calc(194px + var(--safe));
+  }
+  #explain96 {
+    font-size: 12px;
+  }
+  #plateLab #yes96,
+  #plateLab #no96 {
+    min-width: 64px;
+  }
+  #plateLab #choices96 button {
+    padding: 10px 13px;
+  }
+  #plateLab #match96 {
+    font-size: 16px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #lesson #toPlate {
+    top: calc(var(--bar) + 75px);
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  #plateLab {
+    --panel96: calc(82px + var(--safe));
+  }
+  #platePanel {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 12px;
+    justify-content: center;
+    align-content: space-evenly;
+  }
+  #plateTrack {
+    font-size: 11px;
+    gap: 6px;
+    grid-column: 1/-1;
+    flex-wrap: nowrap;
+  }
+  #strips {
+    width: auto;
+    order: initial;
+  }
+  #strips span {
+    width: 17px;
+    height: 16px;
+    line-height: 16px;
+  }
+  #match96 {
+    font-size: 16px;
+  }
+  #explain96 {
+    font-size: 11px;
+  }
+  #choices96 {
+    grid-column: 2;
+    grid-row: 2/4;
+    gap: 6px;
+  }
+  #plateLab #choices96 button {
+    padding: 7px;
+    font-size: 12px;
+    min-width: 54px;
+  }
+}
+#memory96 {
+  position: absolute;
+  left: var(--edge);
+  top: 9px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: #081e38ed;
+  padding: 6px 8px;
+  color: #76fce3;
+  border-radius: 10px;
+  font-size: 13px;
+  pointer-events: none;
+}
+#memory96 span {
+  background: #2c4862;
+  color: white;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 25px;
+  font: 700 14px system-ui;
+}
+@media (max-width: 640px), (max-height: 520px) {
+  #memory96 {
+    font-size: 11px;
+    top: 5px;
+    padding: 4px;
+    gap: 2px;
+  }
+  #memory96 span {
+    font-size: 11px;
+    min-width: 20px;
+    height: 19px;
+  }
 }

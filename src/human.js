@@ -19,7 +19,7 @@ const black = 0x181c25,
   alloy = 0x798595,
   wood = 0x9b4c24,
   top = 0x302f34;
-export function labInterior(scene) {
+export function labInterior(scene, cutaway = false) {
   const p = group(scene);
   box(p, 0xc2bfb9, 0, -3.55, 0, 34, 0.24, 32);
   for (let sign of [-1, 1]) {
@@ -70,9 +70,11 @@ export function labInterior(scene) {
       cyl(wall, 0xddd7b2, x, 0.4, 0.41, 0.21, 0.32);
     }
   }
-  for (let i = -1; i <= 1; i++)
-    cyl(p, alloy, 0, 7.3, i * 2, 0.36, 25).rotation.z = 1.571;
-  for (let x of [-8, 8]) box(p, 0xe3dfd6, x, 2, 0, 0.22, 12, 21);
+  if (!cutaway)
+    for (let i = -1; i <= 1; i++)
+      cyl(p, alloy, 0, 7.3, i * 2, 0.36, 25).rotation.z = 1.571;
+  for (let x of cutaway ? [-14, 14] : [-8, 8])
+    box(p, 0xe3dfd6, x, 2, 0, 0.22, 12, 21);
   batch(p);
 }
 const vec = (...x) => new T.Vector3(...x),

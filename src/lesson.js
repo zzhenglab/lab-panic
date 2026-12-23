@@ -1,6 +1,6 @@
 import { bench } from "./bench.js";
 import { exercise, move, phase, toggle, point, offset } from "./motion.js";
-export function openLesson(tr, back, note, touch) {
+export function openLesson(tr, back, note, touch, plate) {
   const el = document.getElementById("lesson");
   el.hidden = false;
   el.innerHTML =
@@ -26,6 +26,9 @@ export function openLesson(tr, back, note, touch) {
     "afterend",
     '<button id="pose"></button><aside id="angles" hidden></aside>',
   );
+  $("pose").insertAdjacentHTML("afterend", '<button id="toPlate"></button>');
+  $("toPlate").textContent = tr("96 wells · Train AI", "96 孔板 · 训练 AI");
+  $("toPlate").onclick = () => exit(plate);
   const abort = new AbortController();
   const listen = (obj, event, fn) =>
     obj.addEventListener(event, fn, { signal: abort.signal, passive: false });
@@ -101,16 +104,16 @@ export function openLesson(tr, back, note, touch) {
     wheel = 0;
     $("angles").hidden = true;
   }
-  function exit() {
+  function exit(next = back) {
     cancelAnimationFrame(raf);
     clearTimeout(tipTimer);
     abort.abort();
     rig.dispose();
     el.hidden = true;
     el.replaceChildren();
-    back();
+    next();
   }
-  $("exitLab").onclick = exit;
+  $("exitLab").onclick = () => exit();
   $("resetLab").onclick = () => reset();
   $("resetLab").title = tr("Restart", "重新开始");
   function swap() {

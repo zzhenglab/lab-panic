@@ -101,3 +101,30 @@ for (const [w, h] of [
   }
 }
 console.log("Penguin heading, speed, yielding and contact checks passed");
+
+import { learner } from "./src/reward.js";
+for (let seed = 1; seed <= 200; seed++) {
+  let state = seed;
+  const policy = learner(
+    () => ((state = Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296,
+  );
+  const train = policy.sequence();
+  for (const symbol of train) {
+    const action = policy.choose(symbol);
+    policy.teach(symbol, action, policy.task[symbol] === action ? 1 : -1);
+  }
+  const test = policy.sequence();
+  assert.notDeepEqual(train, test);
+  for (const symbol of test)
+    assert.equal(policy.choose(symbol), policy.task[symbol]);
+}
+const misled = learner(() => 0);
+const wrong = (misled.task[0] + 1) % 3;
+misled.teach(0, wrong, 1);
+assert.equal(misled.choose(0), wrong);
+misled.teach(0, wrong, -1);
+misled.teach(0, wrong, -1);
+assert.notEqual(misled.choose(0), wrong);
+console.log(
+  "Rewards change the policy and correct training passes 200 shuffled tests",
+);

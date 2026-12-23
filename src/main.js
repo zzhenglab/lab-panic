@@ -122,14 +122,15 @@ import { bonus } from "./bonus.js";
 const challenge = /^#round=([1-6])&score=(\d{1,4})$/.exec(location.hash);
 const entry = challenge ? Number(challenge[1]) - 1 : 0;
 import { openLesson } from "./lesson.js";
+import { openPlate } from "./plate.js";
 let training;
-function learn() {
+function learn(plate = false) {
   mode = "lesson";
   clearInput();
   g = null;
   $("home").hidden = document.querySelector("nav").hidden = true;
   try {
-    training = openLesson(
+    training = (plate ? openPlate : openLesson)(
       tr,
       () => {
         training = null;
@@ -137,6 +138,7 @@ function learn() {
       },
       note,
       touch,
+      () => learn(!plate),
     );
   } catch (e) {
     console.error(e);
@@ -150,7 +152,7 @@ function learn() {
     );
   }
 }
-$("learn").onclick = learn;
+$("learn").onclick = () => learn();
 function menu() {
   $("steamDate").textContent = tr(
     "Full version coming to Steam · Jan 15, 2027",
@@ -398,8 +400,12 @@ function finish() {
       (win && challenge && g.level === entry && g.score > Number(challenge[2])
         ? tr("Challenge won!", "挑战成功！")
         : tr(
-            win ? "Lab cleared!" : "Time’s up!",
-            win ? "实验完成！" : "时间到！",
+            win
+              ? g.time <= 5
+                ? "Just in time!"
+                : "Lab cleared!"
+              : "Time’s up!",
+            win ? (g.time <= 5 ? "压哨交付！" : "实验完成！") : "时间到！",
           )) +
       "</h1><h2>" +
       g.score +
@@ -722,12 +728,31 @@ function hud() {
       d[i] +
       "</span>",
   );
-  let time = Math.ceil(g.time);
+  const time = Math.ceil(g.time);
+  const half = g.time <= g.timeLimit / 2;
+  const urgent = time <= 10 && time > 0 && g.done < g.goal;
+  if (half && !g.halfway) {
+    g.halfway = g.clock;
+    note(415, 2);
+  }
+  if (urgent && g.lastTick !== time) {
+    g.lastTick = time;
+    note(time > 5 ? 465 : 660 + (5 - time) * 65);
+  }
+  const call = urgent
+    ? time === 10
+      ? tr("10 seconds!", "最后 10 秒！")
+      : time <= 5
+        ? time
+        : ""
+    : half && g.clock - g.halfway < 2.1
+      ? tr("Halfway!", "时间过半！")
+      : "";
+  $("game").classList.toggle("rush", urgent);
+  $("stats").classList.toggle("half", half);
   html(
     "stats",
-    '<strong style="color:' +
-      (time < 11 ? "#ff857a" : "white") +
-      '">' +
+    "<strong>" +
       icon("clock") +
       Math.floor(time / 60) +
       ":" +
@@ -735,7 +760,8 @@ function hud() {
       "</strong><strong>" +
       icon("star") +
       g.score +
-      "</strong>",
+      "</strong>" +
+      (call ? '<span class="clockCall">' + call + "</span>" : ""),
   );
   let hint = "";
   g.sites.forEach((s, j) => {
@@ -854,5 +880,6 @@ function frame(now) {
   if (g.done === g.goal || g.time <= 0) finish();
 }
 menu();
-if (location.hash === "#learn") learn();
+if (location.hash === "#learn" || location.hash === "#plate")
+  learn(location.hash === "#plate");
 requestAnimationFrame(frame);

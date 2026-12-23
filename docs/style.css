@@ -622,3 +622,59 @@ small {
     padding: 10px;
   }
 }
+#stats {
+  position: relative;
+}
+#stats.half {
+  border-color: #ff7975;
+}
+#stats.half strong:first-child,
+#stats.half strong:first-child svg {
+  color: #ff918c;
+}
+.rush #stats {
+  background: #a01835;
+  border-color: #ffd3ad;
+}
+.rush #stats.half strong:first-child,
+.rush #stats.half strong:first-child svg {
+  color: white;
+}
+.clockCall {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  font:
+    clamp(14px, 2.6vmin, 24px) Lilita,
+    system-ui;
+  color: #fff;
+  background: #cb243b;
+  padding: 6px 12px;
+  border: 2px solid #ffe2c9;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #701531;
+}
+.rush .clockCall {
+  font-size: clamp(20px, 4vmin, 38px);
+  line-height: 1;
+}
+#game.rush::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 5vmin #ed10364f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clockCall {
+    animation: timepop 0.28s ease-out;
+  }
+  @keyframes timepop {
+    from {
+      transform: scale(1.16) rotate(-3deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
