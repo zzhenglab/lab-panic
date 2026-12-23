@@ -34,7 +34,13 @@ try {
     await snap("title");
     await p.click("#learn");
     await snap("sim");
-    await p.click("#mini");
+    assert.equal(await p.isVisible("#cameraTip"), true);
+    if (touch) await p.tap("#cameraTip");
+    else await p.keyboard.press("v");
+    await p.waitForSelector("#cameraTip", { state: "hidden" });
+    await p.waitForFunction(() =>
+      document.querySelector("#nextCamera").textContent.includes("Wrist"),
+    );
     await snap("wrist");
     console.log(width, await p.innerText("#objective"));
     await p.click("#mini");

@@ -10,6 +10,17 @@ export function openLesson(tr, back, note, touch) {
     tr("ROBOTIC SYNTHESIS · SIMULATION", "机器人合成 · 模拟训练") +
     '</small><b id="objective"></b></div><button id="resetLab">↻</button></header><div id="field"></div><button id="mini"></button><div id="readout"></div><div id="assist"></div><section id="deck"><div id="arrows"></div><div id="middle"><button id="align"></button><button id="grip"></button></div><div id="lift"></div></section>';
   const $ = (id) => el.querySelector("#" + id);
+  $("mini").innerHTML =
+    '<span id="nextCamera"></span><span id="cameraTip">' +
+    (touch
+      ? tr("Tap to switch cameras", "轻点切换视角")
+      : tr(
+          "Press <kbd>V</kbd> to switch cameras",
+          "按 <kbd>V</kbd> 切换视角",
+        )) +
+    "</span>";
+  const tip = $("cameraTip");
+  const tipTimer = setTimeout(() => (tip.hidden = true), 7500);
   $("resetLab").insertAdjacentHTML("beforebegin", '<button id="rig"></button>');
   $("readout").insertAdjacentHTML(
     "afterend",
@@ -92,6 +103,7 @@ export function openLesson(tr, back, note, touch) {
   }
   function exit() {
     cancelAnimationFrame(raf);
+    clearTimeout(tipTimer);
     abort.abort();
     rig.dispose();
     el.hidden = true;
@@ -102,6 +114,7 @@ export function openLesson(tr, back, note, touch) {
   $("resetLab").onclick = () => reset();
   $("resetLab").title = tr("Restart", "重新开始");
   function swap() {
+    tip.hidden = true;
     s.view = (s.view + 1) % (s.human ? 3 : 2);
     keys.clear();
     note(580);
@@ -286,7 +299,10 @@ export function openLesson(tr, back, note, touch) {
     const cams = s.human
       ? tr(["Bench", "Eye view", "Wrist cam"], ["全景", "第一视角", "腕部相机"])
       : tr(["Bench", "Wrist cam"], ["全景", "腕部相机"]);
-    write("mini", cams[(s.view + 1) % cams.length] + (touch ? "" : " · V"));
+    write(
+      "nextCamera",
+      cams[(s.view + 1) % cams.length] + (touch || !tip.hidden ? "" : " · V"),
+    );
     write(
       "rig",
       s.human ? tr("Humanoid ⇄", "人形 ⇄") : tr("Gantry ⇄", "龙门 ⇄"),

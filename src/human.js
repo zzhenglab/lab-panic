@@ -147,7 +147,7 @@ export function humanoid(scene) {
       let dir = b.clone().sub(a),
         length = dir.length();
       dir.normalize();
-      const outward = vec(-1, 0.14, 0);
+      const outward = vec(-1, -0.45, 0);
       outward.addScaledVector(dir, -outward.dot(dir)).normalize();
       const mid = a
         .clone()
