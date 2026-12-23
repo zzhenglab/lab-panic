@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
-    <title>Lab Panic! · Play in your browser</title>
+    <title>Lab Panic! Lite · Play in your browser</title>
     <meta name="theme-color" content="#092940" />
     <meta
       name="description"
@@ -14,11 +14,11 @@
     />
     <meta
       property="og:title"
-      content="Lab Panic! | Can you beat the lab clock?"
+      content="Lab Panic! Lite | Can you beat the lab clock?"
     />
     <meta
       property="og:description"
-      content="One robot. Six experiments. A penguin with no regard for lab safety. Play free in your browser."
+      content="Drive a lab robot through six quick rounds or try a first-person vial transfer. Play free in your browser."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://zzhenglab.github.io/lab-panic/" />
@@ -36,16 +36,23 @@
     <link rel="icon" href="icon.png" />
     <link rel="apple-touch-icon" href="icon.png" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="lesson.css" />
   </head>
   <body>
     <canvas id="lab"></canvas>
     <div id="home">
       <section id="intro">
-        <img id="logo" src="logo.png" alt="Lab Panic!" draggable="false" />
+        <div id="brand">
+          <img id="logo" src="logo.png" alt="Lab Panic!" draggable="false" /><b
+            >Lite</b
+          >
+        </div>
         <button class="big gold" id="play"></button>
         <div class="pair">
           <button id="levels"></button><button id="help"></button>
         </div>
+        <button id="learn"></button>
+        <div id="steamDate"></div>
       </section>
       <footer><button id="about"></button><button id="share"></button></footer>
     </div>
@@ -68,10 +75,11 @@
         <button id="view"></button><button id="action"></button>
       </div>
     </div>
+    <div id="lesson" hidden></div>
     <div id="veil" hidden>
       <section role="dialog" aria-modal="true" id="panel"></section>
     </div>
     <noscript>Please enable JavaScript to play Lab Panic!</noscript>
-    <script src="game.js" defer></script>
+    <script src="game.js?v=lite2" defer></script>
   </body>
 </html>

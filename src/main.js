@@ -121,7 +121,43 @@ const best = (i) => Number(store("best" + i)) || 0;
 import { bonus } from "./bonus.js";
 const challenge = /^#round=([1-6])&score=(\d{1,4})$/.exec(location.hash);
 const entry = challenge ? Number(challenge[1]) - 1 : 0;
+import { openLesson } from "./lesson.js";
+let training;
+function learn() {
+  mode = "lesson";
+  clearInput();
+  g = null;
+  $("home").hidden = document.querySelector("nav").hidden = true;
+  try {
+    training = openLesson(
+      tr,
+      () => {
+        training = null;
+        home();
+      },
+      note,
+      touch,
+    );
+  } catch (e) {
+    console.error(e);
+    $("lesson").hidden = true;
+    modal(
+      "error",
+      "<h1>WebGL 2</h1><p>" +
+        tr("Enable WebGL 2 to use the 3D simulator.", "请启用 WebGL 2。") +
+        "</p>",
+      [[tr("Back", "返回"), home]],
+    );
+  }
+}
+$("learn").onclick = learn;
 function menu() {
+  $("steamDate").textContent = tr(
+    "Full version coming to Steam · Jan 15, 2027",
+    "完整版将于 2027 年 1 月 15 日登陆 Steam",
+  );
+  $("learn").innerHTML =
+    icon("flask") + tr("Learn Robotic Synthesis", "机器人合成入门");
   $("play").innerHTML =
     icon("play") +
     (challenge
@@ -245,8 +281,8 @@ $("about").onclick = () =>
       ) +
       "</p><p>" +
       tr(
-        "Made by Zheng Lab. This free browser edition has six solo rounds. Real experiments take a little longer.",
-        "郑课题组制作。网页版有六个免费单人关卡，真正的实验可没这么快。",
+        "Made by Zheng Lab. This free browser edition has six solo rounds and a robotic synthesis simulator. Real experiments take a little longer.",
+        "郑课题组制作。网页版有六个单人关卡和机器人合成练习，真正的实验可没这么快。",
       ) +
       "</p><p>" +
       tr(
@@ -280,7 +316,7 @@ async function share(score = "") {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: "Lab Panic!",
+        title: "Lab Panic! Lite",
         text: score || tr("Can you beat the lab clock?", "来实验室挑战一下？"),
         url,
       });
@@ -389,7 +425,7 @@ function finish() {
   );
   $("copy").onclick = () =>
     share(
-      "Lab Panic! · " +
+      "Lab Panic! Lite · " +
         names()[g.level] +
         " · " +
         g.score +
@@ -534,6 +570,7 @@ function clearInput() {
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   let k = e.code;
+  if (mode === "lesson") return;
   if (
     mode !== "game" &&
     e.target.tagName === "BUTTON" &&
@@ -815,4 +852,5 @@ function frame(now) {
   if (g.done === g.goal || g.time <= 0) finish();
 }
 menu();
+if (location.hash === "#learn") learn();
 requestAnimationFrame(frame);

@@ -1,10 +1,19 @@
-# Lab Panic! · Browser edition
+# Lab Panic! Lite · Browser edition
 
 [Play the game](https://zzhenglab.github.io/lab-panic/)
 
 ![Lab Panic! title screen](docs/share.jpg)
 
 Drive a small robot around a chemistry lab. Get a rack to the sonic bath, collect it on green and deliver it before time runs out. Later rounds add a centrifuge, powder X-ray diffraction (PXRD), two jobs at once and a penguin with right of way.
+
+## [Learn Robotic Synthesis](https://zzhenglab.github.io/lab-panic/#learn)
+
+Transfer a sealed vial from a holder to a mixer. Complete the straight transfer, then try the offset pickup. Use the humanoid or switch to a gantry. The humanoid uses an articulated arm with an automatically repositioned base. This is a visual teaching model with illustrative dimensions, assisted alignment and simplified travel limits. It does not model contact forces, validate a real robot's joint limits, run chemistry or send hardware commands.
+
+- Move with WASD or arrows. R/F and the mouse wheel adjust height. Space closes and releases the jaws. On a phone hold the corresponding controls.
+- Press V or tap the inset to cycle the bench, eye and wrist views. Gantry mode has bench and wrist views.
+- The 6 DOF panel adds yaw, pitch and roll to XYZ travel. Lift first and level the wrist before placing the vial. G or Align assists with centering. Escape returns to the menu.
+- The lesson lives in src/lesson.js, src/motion.js, src/bench.js and src/human.js. Run `node lesson-check.mjs` with Chrome installed to exercise both transfers. The Steam date on the menu is an announcement, not a release control. Update it in src/main.js when the store listing changes.
 
 ## Controls
 

@@ -367,7 +367,23 @@ function campus(X, Z, level) {
     m.castShadow = false;
   });
 }
-export function makeRoom(g) {
+export {
+  box,
+  cyl,
+  ball,
+  group,
+  batch,
+  mesh,
+  shape,
+  white,
+  steel,
+  ink,
+  blue,
+  cyan,
+  orange,
+  gold,
+};
+export function renderer() {
   if (!render) {
     render = new T.WebGLRenderer({
       canvas: document.querySelector("#lab"),
@@ -378,6 +394,10 @@ export function makeRoom(g) {
     render.shadowMap.enabled = true;
     render.shadowMap.type = T.PCFShadowMap;
   }
+  return render;
+}
+export function makeRoom(g) {
+  renderer();
   if (scene)
     scene.traverse((m) => {
       if (m.userData.batch) m.geometry.dispose();
